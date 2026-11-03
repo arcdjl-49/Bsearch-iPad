@@ -902,7 +902,23 @@ function updateScriptHint() {
   document.getElementById("scriptHintGo").dataset.key = tv.key;
   box.classList.add("show");
 }
-document.getElementById("searchInput").addEventListener("input", updateScriptHint);
+// 輸入法（拼音／注音）組字期間，輸入框裡暫時是拉丁字母，不能當作英文輸入；等選字完成後才偵測
+let imeComposing = false;
+(function () {
+  const inp = document.getElementById("searchInput");
+  inp.addEventListener("compositionstart", () => {
+    imeComposing = true;
+    document.getElementById("scriptHint").classList.remove("show");
+  });
+  inp.addEventListener("compositionend", () => {
+    imeComposing = false;
+    setTimeout(updateScriptHint, 0);   // 某些瀏覽器 compositionend 早於最後一次 input，延後一拍
+  });
+  inp.addEventListener("input", (e) => {
+    if (imeComposing || e.isComposing) { document.getElementById("scriptHint").classList.remove("show"); return; }
+    updateScriptHint();
+  });
+})();
 document.getElementById("scriptHintGo").onclick = (e) => {
   const sel = document.getElementById("versionSelect");
   sel.value = e.currentTarget.dataset.key;
