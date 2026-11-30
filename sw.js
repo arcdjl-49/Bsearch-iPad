@@ -1,5 +1,5 @@
 // BSearch iPad 版 Service Worker —— 快取 App 骨架 + 經文索引，讓離線也能讀經/檢索
-const CACHE_NAME = "bsearch-ipad-v24";
+const CACHE_NAME = "bsearch-ipad-v25";
 const ASSETS = [
   "./index.html",
   "./manifest.json",
@@ -8,6 +8,7 @@ const ASSETS = [
   "./data/wpNcvVerses.js",
   "./data/wpKjvVerses.js",
   "./data/wpEsvVerses.js",
+  "./data/wpGreekVerses.js",
   "./data/zhjUrls.js",
 ];
 
