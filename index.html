@@ -1098,7 +1098,7 @@ const BOOKMARKS = /*BM_BEGIN*/[["保羅書信50週計劃", "https://docs.google.
     menu.textContent = "";
     list.forEach(([name, url]) => {
       const a = document.createElement("a");
-      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = name; a.setAttribute("role","menuitem");
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.referrerPolicy = "no-referrer"; a.textContent = name; a.setAttribute("role","menuitem");
       a.addEventListener("click", () => close());
       menu.appendChild(a);
     });
