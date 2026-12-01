@@ -10,4 +10,3 @@ eBible(PDF) https://ebible.org/pdf/
 国际档案（圣经） https://archive.org/search?query=subject%3A%22bible%22
 丰盛恩典 https://www.wellsofgrace.com/index.htm
 哥林多前书（摩根） https://www.wellsofgrace.com/messages/morgan/1cor/1cor-index.htm
-哥林多前书（陈终道） https://www.wellsofgrace.com/messages/chen/1cor/index.htm
