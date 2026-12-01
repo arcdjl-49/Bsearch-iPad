@@ -266,6 +266,7 @@
 <script src="data/wpKjvVerses.js"></script>
 <script src="data/wpEsvVerses.js"></script>
 <script src="data/wpGreekVerses.js" defer></script>
+<script src="data/wpYltVerses.js" defer></script>
 <script src="data/wpCuvSimpVerses.js"></script>
 <script src="data/zhjUrls.js"></script>
 <script>
@@ -302,6 +303,7 @@ const VERSIONS = [
   { key: "ncv",     label: "新譯本 NCV",         varName: "WPNCVVerses", script: "t" },
   { key: "kjv",     label: "KJV",                varName: "WPKJVVerses", en: true, script: "e" },
   { key: "esv",     label: "ESV",                varName: "WPESVVerses", en: true, script: "e" },
+  { key: "ylt",     label: "楊氏直譯 YLT",        varName: "WPYLTVerses", en: true, script: "e" },
   { key: "greek",   label: "希臘文 Greek",       varName: "WPGreekVerses", greek: true, script: "g" },
 ];
 function getVersionData(key) {
@@ -723,7 +725,7 @@ const Q_OR  = "|｜│︱";
 const Q_LP  = "(（﹙";
 const Q_RP  = ")）﹚";
 
-const Q_SKIP = "、，,﹐﹑､;；﹔:：﹕．·・‧" + "「」『』“”‘’\"'（）()［］[]【】《》〈〉﹁﹂﹃﹄〔〕〖〗｛｝{}«»‹›﹙﹚" + "\u200B\u200C\u200D\uFEFF";
+const Q_SKIP = "、，,﹐﹑､;；﹔:：﹕．·・‧" + "「」『』“”‘’`\"'（）()［］[]【】《》〈〉﹁﹂﹃﹄〔〕〖〗｛｝{}«»‹›﹙﹚" + "\u200B\u200C\u200D\uFEFF";
 const Q_BARRIER = "。｡.﹒？?﹖！!﹗";
 const Q_LATIN = /[0-9A-Za-z\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF]/;
 const Q_SENT = "\uE000";
