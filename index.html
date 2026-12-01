@@ -367,7 +367,10 @@ function renderVersionSelect() {
     scriptHintDismissed = false; updateScriptHint();
     // 如果正在閱讀畫面，切版本後嘗試停在同一書卷/章節重新渲染
     if (current.bookId && document.getElementById("readView").classList.contains("active")) {
-      openChapter(current.bookId, current.chapter);
+      // 切版本：停在同一卷／章，並保持原本選取的那一節（同時捲到該節），方便不同版本逐節對照
+      const sv = selectedVerse;
+      openChapter(current.bookId, current.chapter, sv);
+      if (!selectedVerse) selectedVerse = sv;   // 新版本若沒有這一節，切回去時仍可找回
     }
     // 如果檢索畫面有結果，重新搜一次
     if (document.getElementById("searchInput").value.trim()) runSearch();
@@ -376,6 +379,7 @@ function renderVersionSelect() {
 
 let current = { bookId: null, chapter: null };
 let currentVerse = "1";   // 目前選到的節號，預設第1節
+let selectedVerse = null; // 使用者實際選取（點擊或從檢索進入）的節；切換版本時保持選取，方便對照
 
 // ==================== 書卷選單 ====================
 function renderBookGrid() {
@@ -506,6 +510,7 @@ function renderExternalLinks(bookId, chapter, verse) {
 function openChapter(bookId, chapter, targetVerse) {
   current = { bookId, chapter: String(chapter) };
   currentVerse = "1";
+  selectedVerse = null;
   const book = VERSES()[bookId];
   const meta = BOOK_LIST.find(b => b.id === bookId);
   const chapterData = book && book.chapters[current.chapter];
@@ -542,6 +547,7 @@ function openChapter(bookId, chapter, targetVerse) {
       box.querySelectorAll(".verse").forEach(v => v.classList.remove("selected"));
       el.classList.add("selected");
       currentVerse = el.dataset.vn;
+      selectedVerse = el.dataset.vn;
       document.getElementById("extLinksBox").innerHTML =
         renderExternalLinks(current.bookId, current.chapter, currentVerse);
     });
@@ -572,6 +578,7 @@ function openChapter(bookId, chapter, targetVerse) {
     if (target) {
       target.classList.add("selected");
       currentVerse = String(targetVerse);
+      selectedVerse = String(targetVerse);
       document.getElementById("extLinksBox").innerHTML =
         renderExternalLinks(current.bookId, current.chapter, currentVerse);
       target.scrollIntoView({ block: "center" });
