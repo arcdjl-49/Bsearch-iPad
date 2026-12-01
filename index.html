@@ -56,6 +56,12 @@
     font-size:.95em;
   }
   header button.icon-btn{font-size:1.15em;padding:6px 10px;line-height:1.2;}
+  #bmMenu{position:fixed;z-index:60;display:none;min-width:220px;max-width:min(92vw,420px);max-height:70vh;overflow-y:auto;
+    background:#fff;color:#222;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:4px 0;-webkit-overflow-scrolling:touch;}
+  #bmMenu.open{display:block;}
+  #bmMenu a{display:block;padding:11px 16px;color:#222;text-decoration:none;font-size:15px;border-bottom:1px solid #eee;}
+  #bmMenu a:last-child{border-bottom:none;}
+  #bmMenu a:active{background:#f0e6d8;}
   header button.active{background:rgba(255,255,255,.38);}
   header button:disabled{opacity:.35;}
   header select{
@@ -198,6 +204,7 @@
   <button id="tabBooks" class="icon-btn active" aria-label="經卷" title="經卷">📖</button>
   <span class="hdr-spacer"></span>
   <button id="tabSearch" class="icon-btn" aria-label="檢索" title="檢索">🔍</button>
+  <button id="bmBtn" class="icon-btn" aria-label="書籤" title="書籤">📚</button>
   <span class="hdr-break"></span>
   <select id="versionSelect" aria-label="選擇版本"></select>
   <button id="verSwap" class="icon-btn" aria-label="切換到上一個版本" title="切換到上一個版本">⇄</button>
@@ -253,6 +260,8 @@
     <div id="resultList"></div>
   </div>
 </div>
+
+<div id="bmMenu" role="menu"></div>
 
 <div id="chapterSheet">
   <div class="sheet-panel">
@@ -1080,6 +1089,29 @@ applyFontScale();
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
+
+// ===== 書籤（書架選單）：資料來自 BS_BookMarks.txt，更新時用 bm2js.py 重新產生並貼回 BM_BEGIN/BM_END 之間 =====
+const BOOKMARKS = /*BM_BEGIN*/[["保羅書信50週計劃", "https://docs.google.com/spreadsheets/d/1Jxmf59WhYRhbsMyo9OQ4DU5yKSKPIm7i2pAx6LdTRvc/edit?gid=0#gid=0"], ["環球聖經譯本", "https://www.wwbible.org/環球聖經譯本-4"], ["BibleGateway", "https://www.biblegateway.com"], ["台灣聖經綱", "https://taiwanbible.com/web/first.jsp"], ["金燈台新約書信", "https://goldenlampstand.org/lib/epistles/"], ["大衛鮑森", "https://www.youtube.com/@goodtvdavidpawson"], ["加爾文聖經註釋", "https://thereformedcatholic.org/download/%E6%94%B9%E9%9D%A9%E5%AE%97%20Reformed/%E5%B0%9A%E5%8A%A0%E7%88%BE%E6%96%87%20Jean%20Calvin"], ["eBible(PDF)", "https://ebible.org/pdf/"], ["改革宗釋經叢書", "https://frame-poythress.org/rec-in-chinese/?fbclid=IwY2xjawOmyKlleHRuA2FlbQIxMQBicmlkETFCdXcydnFUMzBpRG5BQjZzc3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHv9C_jJdYhe3C30ccN9gjtUpqH7avGsNUFBTJcJbxe8tns2IY9topn81V5ND_aem_nJD0ABw9WRxosAqE-VhUCA"], ["国际档案（圣经）", "https://archive.org/search?query=subject%3A%22bible%22"], ["丰盛恩典", "https://www.wellsofgrace.com/index.htm"], ["哥林多前书（摩根）", "https://www.wellsofgrace.com/messages/morgan/1cor/1cor-index.htm"], ["哥林多前书（陈终道）", "https://www.wellsofgrace.com/messages/chen/1cor/index.htm"]]/*BM_END*/;
+(function(){
+  const btn = document.getElementById("bmBtn"), menu = document.getElementById("bmMenu");
+  BOOKMARKS.forEach(([name, url]) => {
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = name; a.setAttribute("role","menuitem");
+    a.addEventListener("click", () => close());
+    menu.appendChild(a);
+  });
+  function close(){ menu.classList.remove("open"); btn.classList.remove("active"); }
+  function open(){
+    const r = btn.getBoundingClientRect();
+    menu.style.top = (r.bottom + 6) + "px";
+    menu.style.right = Math.max(8, window.innerWidth - r.right) + "px";
+    menu.classList.add("open"); btn.classList.add("active");
+  }
+  btn.addEventListener("click", e => { e.stopPropagation(); menu.classList.contains("open") ? close() : open(); });
+  document.addEventListener("click", e => { if (!menu.contains(e.target)) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  window.addEventListener("resize", close);
+})();
 </script>
 </body>
 </html>
