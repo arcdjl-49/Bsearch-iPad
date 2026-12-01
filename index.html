@@ -49,6 +49,7 @@
   }
   header button.icon-btn{font-size:1.15em;padding:6px 10px;line-height:1.2;}
   header button.active{background:rgba(255,255,255,.38);}
+  header button:disabled{opacity:.35;}
   header select{
     background:rgba(255,255,255,.15);
     border:none;color:#fff;
@@ -190,6 +191,7 @@
   <span class="hdr-spacer"></span>
   <button id="tabSearch" class="icon-btn" aria-label="檢索" title="檢索">🔍</button>
   <select id="versionSelect" aria-label="選擇版本"></select>
+  <button id="verSwap" class="icon-btn" aria-label="切換到上一個版本" title="切換到上一個版本">⇄</button>
   <button id="fontMinus">A-</button>
   <button id="fontPlus">A+</button>
 </header>
@@ -349,6 +351,16 @@ function updateSearchLang() {
   }
 }
 
+// 上一個用過的版本（⇄ 按鈕在目前版本與上一個版本之間來回切換，方便對照）
+let prevVersionKey = null;
+try { prevVersionKey = localStorage.getItem("bsVersionPrev"); } catch (e) {}
+function updateSwapBtn() {
+  const btn = document.getElementById("verSwap");
+  const pv = VERSIONS.find(v => v.key === prevVersionKey && v.key !== currentVersionKey);
+  btn.disabled = !pv;
+  btn.title = pv ? "切換到上一個版本：" + pv.label : "還沒有上一個版本";
+}
+
 function renderVersionSelect() {
   const sel = document.getElementById("versionSelect");
   sel.innerHTML = "";
@@ -360,9 +372,20 @@ function renderVersionSelect() {
   });
   sel.value = currentVersionKey;
   updateSearchLang();
+  document.getElementById("verSwap").onclick = () => {
+    if (!prevVersionKey || prevVersionKey === currentVersionKey) return;
+    sel.value = prevVersionKey;
+    sel.onchange();
+  };
+  updateSwapBtn();
   sel.onchange = () => {
+    if (sel.value !== currentVersionKey) {
+      prevVersionKey = currentVersionKey;
+      try { localStorage.setItem("bsVersionPrev", prevVersionKey); } catch (e) {}
+    }
     currentVersionKey = sel.value;
     localStorage.setItem("bsVersion", currentVersionKey);
+    updateSwapBtn();
     updateSearchLang();
     scriptHintDismissed = false; updateScriptHint();
     // 如果正在閱讀畫面，切版本後嘗試停在同一書卷/章節重新渲染
