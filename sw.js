@@ -1,5 +1,5 @@
 // BSearch iPad 版 Service Worker —— 快取 App 骨架 + 經文索引，讓離線也能讀經/檢索
-const CACHE_NAME = "bsearch-ipad-v32";
+const CACHE_NAME = "bsearch-ipad-v33";
 const ASSETS = [
   "./index.html",
   "./manifest.json",

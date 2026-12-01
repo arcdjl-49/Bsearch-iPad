@@ -60,8 +60,12 @@
     background:#fff;color:#222;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:4px 0;-webkit-overflow-scrolling:touch;}
   #bmMenu.open{display:block;}
   #bmMenu a{display:block;padding:11px 16px;color:#222;text-decoration:none;font-size:15px;border-bottom:1px solid #eee;}
-  #bmMenu a:last-child{border-bottom:none;}
+  #bmMenu .bm-row{display:flex;align-items:stretch;border-bottom:1px solid #eee;}
+  #bmMenu .bm-row:last-child{border-bottom:none;}
+  #bmMenu .bm-row a{flex:1;border-bottom:none;}
   #bmMenu a:active{background:#f0e6d8;}
+  #bmMenu .bm-copy{flex:0 0 auto;background:none;border:none;border-left:1px solid #eee;padding:0 14px;font-size:16px;color:#555;}
+  #bmMenu .bm-copy:active{background:#f0e6d8;}
   header button.active{background:rgba(255,255,255,.38);}
   header button:disabled{opacity:.35;}
   header select{
@@ -1097,10 +1101,19 @@ const BOOKMARKS = /*BM_BEGIN*/[["保羅書信50週計劃", "https://docs.google.
   function render(list){
     menu.textContent = "";
     list.forEach(([name, url]) => {
+      const row = document.createElement("div"); row.className = "bm-row";
       const a = document.createElement("a");
       a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.referrerPolicy = "no-referrer"; a.textContent = name; a.setAttribute("role","menuitem");
       a.addEventListener("click", () => close());
-      menu.appendChild(a);
+      const c = document.createElement("button");
+      c.className = "bm-copy"; c.type = "button"; c.textContent = "\uD83D\uDCCB"; c.title = "複製網址 Copy URL"; c.setAttribute("aria-label","複製網址");
+      c.addEventListener("click", e => {
+        e.stopPropagation();
+        const done = () => { c.textContent = "\u2713"; setTimeout(() => { c.textContent = "\uD83D\uDCCB"; }, 1200); };
+        const fb = () => { const t = document.createElement("textarea"); t.value = url; t.style.position="fixed"; t.style.opacity="0"; document.body.appendChild(t); t.select(); try{ document.execCommand("copy"); done(); }catch(_){} t.remove(); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fb); else fb();
+      });
+      row.appendChild(a); row.appendChild(c); menu.appendChild(row);
     });
   }
   function parseBM(txt){
