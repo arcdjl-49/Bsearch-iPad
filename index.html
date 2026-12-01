@@ -1090,16 +1090,41 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-// ===== 書籤（書架選單）：資料來自 BS_BookMarks.txt，更新時用 bm2js.py 重新產生並貼回 BM_BEGIN/BM_END 之間 =====
+// ===== 書籤（書架選單）：內置清單僅作離線備援；實際以 data/BS_BookMarks.txt 為準 =====
 const BOOKMARKS = /*BM_BEGIN*/[["保羅書信50週計劃", "https://docs.google.com/spreadsheets/d/1Jxmf59WhYRhbsMyo9OQ4DU5yKSKPIm7i2pAx6LdTRvc/edit?gid=0#gid=0"], ["環球聖經譯本", "https://www.wwbible.org/環球聖經譯本-4"], ["BibleGateway", "https://www.biblegateway.com"], ["台灣聖經綱", "https://taiwanbible.com/web/first.jsp"], ["金燈台新約書信", "https://goldenlampstand.org/lib/epistles/"], ["大衛鮑森", "https://www.youtube.com/@goodtvdavidpawson"], ["加爾文聖經註釋", "https://thereformedcatholic.org/download/%E6%94%B9%E9%9D%A9%E5%AE%97%20Reformed/%E5%B0%9A%E5%8A%A0%E7%88%BE%E6%96%87%20Jean%20Calvin"], ["eBible(PDF)", "https://ebible.org/pdf/"], ["改革宗釋經叢書", "https://frame-poythress.org/rec-in-chinese/?fbclid=IwY2xjawOmyKlleHRuA2FlbQIxMQBicmlkETFCdXcydnFUMzBpRG5BQjZzc3J0YwZhcHBfaWQQMjIyMDM5MTc4ODIwMDg5MgABHv9C_jJdYhe3C30ccN9gjtUpqH7avGsNUFBTJcJbxe8tns2IY9topn81V5ND_aem_nJD0ABw9WRxosAqE-VhUCA"], ["国际档案（圣经）", "https://archive.org/search?query=subject%3A%22bible%22"], ["丰盛恩典", "https://www.wellsofgrace.com/index.htm"], ["哥林多前书（摩根）", "https://www.wellsofgrace.com/messages/morgan/1cor/1cor-index.htm"], ["哥林多前书（陈终道）", "https://www.wellsofgrace.com/messages/chen/1cor/index.htm"]]/*BM_END*/;
 (function(){
   const btn = document.getElementById("bmBtn"), menu = document.getElementById("bmMenu");
-  BOOKMARKS.forEach(([name, url]) => {
-    const a = document.createElement("a");
-    a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = name; a.setAttribute("role","menuitem");
-    a.addEventListener("click", () => close());
-    menu.appendChild(a);
-  });
+  function render(list){
+    menu.textContent = "";
+    list.forEach(([name, url]) => {
+      const a = document.createElement("a");
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = name; a.setAttribute("role","menuitem");
+      a.addEventListener("click", () => close());
+      menu.appendChild(a);
+    });
+  }
+  function parseBM(txt){
+    const out = [];
+    txt.replace(/^\uFEFF/, "").split(/\r?\n/).forEach(ln => {
+      const m = ln.match(/^\s*(?:\d+\t)?(.*?)\s+(https?:\/\/\S+)\s*$/);
+      if (m && m[1].trim()) out.push([m[1].trim(), m[2]]);
+    });
+    return out;
+  }
+  // 先用上次存的（或內置的）清單，再聯網讀 data/BS_BookMarks.txt 更新（不進 sw.js 快取，所以上傳後下次開啟即生效）
+  let initial = BOOKMARKS;
+  try { const c = JSON.parse(localStorage.getItem("bsBookmarks") || "null"); if (Array.isArray(c) && c.length) initial = c; } catch(e){}
+  render(initial);
+  try {
+    fetch("data/BS_BookMarks.txt", { cache: "no-store" })
+      .then(r => r.ok ? r.text() : Promise.reject())
+      .then(t => {
+        const l = parseBM(t);
+        if (!l.length) return;
+        render(l);
+        try { localStorage.setItem("bsBookmarks", JSON.stringify(l)); } catch(e){}
+      }).catch(() => {});
+  } catch(e){}
   function close(){ menu.classList.remove("open"); btn.classList.remove("active"); }
   function open(){
     const r = btn.getBoundingClientRect();
